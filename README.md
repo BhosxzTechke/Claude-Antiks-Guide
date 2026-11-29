@@ -98,6 +98,9 @@ Give this before anything else:
 Add this to CLAUDE.md under "Working with me", creating the file if needed:
 - I run git commits myself, including during skills. When work is ready to commit, give me the
   commands step by step. Do not commit for me or ask me to reply "commit".
+- Pull requests: after the first push of a feature branch, give me the steps to open a draft PR.
+  Mark it ready and merge only when the whole feature is done and checks are green, then delete the
+  branch. I run these commands too.
 - No Claude attribution: no `Co-Authored-By` line in commits and no "Generated with" line in pull
   requests.
 Follow these rules from now on.
@@ -215,7 +218,7 @@ Size first. Small fix: just ask, test, commit. Medium: plan mode. New feature: f
 | 5 | `/speckit-tasks` | small, each leaves the app working and safe |
 | 6 | `/speckit-analyze` | fix critical and medium |
 | 7 | `/speckit-implement Phase 1 only` | test, review, commit per phase |
-| 8 | push, PR, merge | green CI first |
+| 8 | draft PR after the first push, `gh pr ready` when done, merge | green CI first, never merge a half-built feature |
 
 Prompts:
 
