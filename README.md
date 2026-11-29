@@ -90,6 +90,19 @@ specify check
 
 ## B. Project setup (once per app)
 
+### First: tell Claude who commits
+
+Give this before anything else:
+
+```text
+Add this to CLAUDE.md under "Working with me", creating the file if needed:
+- I run git commits myself, including during skills. When work is ready to commit, give me the
+  commands step by step. Do not commit for me or ask me to reply "commit".
+- No Claude attribution: no `Co-Authored-By` line in commits and no "Generated with" line in pull
+  requests.
+Follow these rules from now on.
+```
+
 Optional: spike the riskiest part first, small and without design.
 
 ```text
@@ -132,7 +145,7 @@ Include quality gates and governance. List every rule you added that is not in m
 
 ```text
 Write CLAUDE.md: one line about the app, commands, gotchas, where the project note is,
-and how to work with me. Keep it short. No product rules.
+and how to work with me. Keep the commit rules already there. Keep it short. No product rules.
 ```
 
 Check: no `[PLACEHOLDER]`, version and date present.
