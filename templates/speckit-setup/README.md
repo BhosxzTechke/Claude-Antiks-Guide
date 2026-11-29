@@ -5,6 +5,7 @@ Tested files from the Mkeni Spec practice project. Copy them into a new app **af
 ```
 speckit-setup/
 ├── CLAUDE.md                        ← template, shape your /init result like this (B3)
+├── .github/workflows/ci.yml         ← runs npm ci + npm test on every PR (B8)
 └── .claude/
     ├── settings.json                ← permissions + hooks registration (B5, B6)
     ├── hooks/

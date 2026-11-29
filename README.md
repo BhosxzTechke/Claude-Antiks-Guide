@@ -32,6 +32,25 @@ PHASE C  every feature (repeat)                → branch → specify → clarif
 
 ---
 
+# Quick checklist (new app)
+
+Pang-take notes. Ang detalye ay nasa Phase A, B at C sa ibaba.
+
+```
+[ ] 0. Isulat ang project note: goal, scope, rules na bawal labagin, stack, roadmap, test cases
+[ ] A. Check tools (node, git, gh, uv, specify). Installed na? Skip install.
+[ ] (optional) Spike ang pinaka-risky na parte muna, maliit lang, walang design
+[ ] B1. git + private GitHub repo
+[ ] B2. specify init, review, commit
+[ ] B3. CLAUDE.md
+[ ] B4. Constitution (galing sa project note)
+[ ] B5-B7. Permissions, hooks, reviewer (i-test!)
+[ ] B8. GitHub Actions CI
+[ ] C. Bawat feature: branch → specify → ... → PR → green CI → merge → pull main
+```
+
+---
+
 # PHASE 0 — Blueprint interview (optional, for big apps)
 
 Kapag malaki o malabo pa ang idea (halimbawa Mkeni na may AI, auth at notifications), patakbuhin muna ang [`blueprint-interview`](skills/blueprint-interview/README.md). Ang output nito (`PROJECT_BLUEPRINT.md`) ang magiging basehan ng constitution (B4) at ng mga feature specs (Phase C).
@@ -91,6 +110,18 @@ gh repo create my-app --private --source=. --push
 
 > ⚠️ **Bawat bagong app = bagong repo.** Kapag ginamit ulit ang lumang repo, mapapalitan ang history nito.
 
+**Hindi Next.js, o may code ka na (hal. spike)?** Tingnan muna ang `.gitignore` (`node_modules/`, `.env`, `.env.*`, at anumang folder na may private data), saka:
+
+```powershell
+git init -b main
+git add .
+git status        # basahin ang listahan BAGO mag-commit
+git commit -m "chore: initial commit"
+gh repo create my-app --private --source=. --push
+```
+
+> ⚠️ **"Name already exists on this account"?** May repo ka na sa pangalang iyan. Tingnan muna sa GitHub. Kung **walang laman**, gamitin: `git remote add origin <url>` then `git push -u origin main`. Kung may laman, pumili ng ibang pangalan.
+
 ### B2. Add Spec Kit
 
 ```cmd
@@ -103,7 +134,7 @@ specify init --here --integration claude --script ps
 | `--here` | Use the current folder |
 | `--integration claude` | Generate files for Claude Code (older versions: `--ai claude`) |
 | `--script ps` | PowerShell scripts (Windows). Mac/Linux: `--script sh` |
-| `--ignore-agent-tools` | Add this if it complains that the Claude CLI isn't found |
+| `--ignore-agent-tools` | Add this if it complains that the Claude CLI isn't found (normal kapag editor extension ang gamit mo) |
 
 **Bago mag-commit, tingnan muna kung ano ang idinagdag:**
 
@@ -167,6 +198,8 @@ Quality gates: <lint + typecheck + tests> MUST pass before a task is marked done
 Governance: changes go through /speckit-constitution with a version bump.
 ```
 
+> 💡 **May project note ka?** Ipabasa ito kay Claude at doon kunin ang principles. Ipalista rin sa kanya ang **anumang rule na idinagdag niya na wala sa note**, at isa-isang tanggapin o tanggihan.
+
 **Review:**
 - [ ] No `[PLACEHOLDER]` left
 - [ ] Every principle is **measurable** (uses MUST / MUST NOT / SHOULD)
@@ -227,6 +260,8 @@ Deny rules are **patterns**. Halimbawa, hindi nila mahuhuli ang `node -e "requir
 - Node scripts (`.mjs`) work on Windows, Mac and Linux.
 - Registered in `settings.json` as `node "$CLAUDE_PROJECT_DIR/.claude/hooks/<name>.mjs"`.
 - Check with `/hooks`. It shows the source of each hook: **Project**, **User** or **Plugin**.
+- ⚠️ **Windows:** hiwalay ang **PowerShell** tool sa Bash. Idagdag ang `PowerShell` sa matcher (at `Glob`), siguraduhing tinitingnan din ng hook script ang command nito, at gumawa ng `PowerShell(...)` na kopya ng allow / ask / deny rules.
+- 💡 Hinaharang ng hook si Claude, hindi ikaw. Kapag ipinabura mo kay Claude ang fake `.env.local`, **haharangin niya iyon**. Ikaw ang magbura sa terminal.
 
 **Test the bypass** (must be blocked by the hook):
 
@@ -263,13 +298,37 @@ git commit -m "chore: add spec-reviewer subagent"
 
 > ⚠️ The `/agents` wizard was removed in newer Claude versions. Create the file directly, or ask Claude to create it.
 
+### B8. CI with GitHub Actions
+
+Automatic na pinapatakbo ang tests sa bawat pull request. Copy [`templates/speckit-setup/.github/workflows/ci.yml`](templates/speckit-setup/.github/workflows/ci.yml) sa `.github/workflows/`.
+
+- Kailangan ng gumaganang `npm test` at naka-commit na `package-lock.json` (ginagamit ng `npm ci`).
+- Piliin ang `runs-on` ayon sa app: `windows-latest` para sa Windows desktop app, `ubuntu-latest` para sa web.
+- Tests na kailangan ng totoong screen o totoong API: **local lang**, huwag sa CI.
+- Gawin sa sariling branch para ang PR mismo ang unang test ng CI:
+
+```powershell
+git switch -c ci-github-actions
+git add .github package.json
+git commit -m "ci: run tests with GitHub Actions"
+git push -u origin ci-github-actions
+gh pr create --fill
+gh pr checks --watch      # hintaying green
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
+
+> ⚠️ **Merge only when green.** Pag may CI na, huwag nang mag-commit ng code diretso sa `main`.
+> 💡 **Setup commits sa `main` bago pa ang CI** (Spec Kit, constitution) ay ayos lang kapag solo ka. Branches ay para sa features at code changes.
+
 ### ✅ Phase B done
 
 ```
 ✅ B1 App + git + GitHub     ✅ B5 Permissions (tested)
 ✅ B2 Spec Kit                ✅ B6 Hooks (tested)
 ✅ B3 CLAUDE.md               ✅ B7 Reviewer (tested)
-✅ B4 Constitution
+✅ B4 Constitution            ✅ B8 CI (green)
 ```
 
 Wala pang app code, pero may rules, saligang batas, proteksyon, automation at inspector na ang project mo.
@@ -477,6 +536,8 @@ Version bumps: **MAJOR** = principle removed or redefined · **MINOR** = princip
 | Claude Code "not found" in `specify check` | Using the editor extension, not the CLI | OK. Use `--ignore-agent-tools` in `specify init` |
 | `/speckit-*` or new commands don't appear | Session started before files existed | New Claude session in the project folder |
 | `/init` produced no file | Pending approval, wrong folder, or draft only | Approve / open the right folder / "Write that to CLAUDE.md" |
+| `npm ci` fails with `EBUSY ... unlink` (Windows) | The app is still running and holds the files | Quit the app (`Ctrl+C`), then run `npm ci` again |
+| `gh repo create`: "Name already exists" | You already have a repo with that name | See the note in B1 |
 | Login: "Console is temporarily unavailable" | Anthropic-side incident | Check status.claude.com, wait, or log in with a Claude subscription account |
 | `AGENTS.md` changed by itself | The framework writes blocks into it (e.g. Next.js agent rules and feedback) | **Read it before committing.** Tool-generated files can instruct Claude. Turn off what you don't want (e.g. `experimental.agentFeedback` in `next.config.ts`). |
 
@@ -501,7 +562,7 @@ Version bumps: **MAJOR** = principle removed or redefined · **MINOR** = princip
 Claude-Code-Starter/
 ├── README.md                      ← this guide (Spec Kit workflow)
 ├── templates/
-│   ├── speckit-setup/             ← tested .claude files + CLAUDE.md template (Phase B)
+│   ├── speckit-setup/             ← .claude files, CI workflow + CLAUDE.md template (Phase B)
 │   ├── claude-starter-kit/        ← kit for the prompt workflow
 │   └── starter-kit/
 ├── workflows/
