@@ -98,9 +98,9 @@ Give this before anything else:
 Add this to CLAUDE.md under "Working with me", creating the file if needed:
 - I run git commits myself, including during skills. When work is ready to commit, give me the
   commands step by step. Do not commit for me or ask me to reply "commit".
-- Pull requests: after the first push of a feature branch, give me the steps to open a draft PR.
-  Mark it ready and merge only when the whole feature is done and checks are green, then delete the
-  branch. I run these commands too.
+- Pull requests: after pushing a phase, give me the steps to open a PR for it. Merge each phase
+  once checks are green, and delete the branch only when the whole feature is done. I run these
+  commands too.
 - No Claude attribution: no `Co-Authored-By` line in commits and no "Generated with" line in pull
   requests.
 Follow these rules from now on.
@@ -218,7 +218,7 @@ Size first. Small fix: just ask, test, commit. Medium: plan mode. New feature: f
 | 5 | `/speckit-tasks` | small, each leaves the app working and safe |
 | 6 | `/speckit-analyze` | fix critical and medium |
 | 7 | `/speckit-implement Phase 1 only` | test, review, commit per phase |
-| 8 | draft PR after the first push, `gh pr ready` when done, merge | green CI first, never merge a half-built feature |
+| 8 | push, PR and merge after each phase, delete the branch at the end | green CI first, each merge leaves the app working |
 
 Prompts:
 
@@ -237,6 +237,40 @@ UI features: save the design in `docs/design/`, build the design system first, t
 Build the screen from docs/design/<file>. Screenshot, compare, fix, repeat.
 ```
 
+## Second Brain: how to use it
+
+The Second Brain is a plain folder (an Obsidian vault) that keeps what Claude needs to continue work in a **new session** without re-reading old chats. Cheap to load, because Claude reads only a few lines.
+
+```
+Second Brain/
+  Home.md          dashboard, links to every project
+  CLAUDE.md        rules for Claude inside the vault (token rules, wrapup, resume)
+  Projects/        one short note per project (+ one per client if you have many)
+  Journal/         one line per work session (never read unless asked)
+  Archive/         finished projects, old history
+  Templates/       note templates
+```
+
+**Every session**
+
+| When | I type | What Claude does |
+|---|---|---|
+| Start of a new session | `resume <project>` | reads only that note's **Now** and **Next actions**, says the state in 5 lines, asks what to do |
+| End of work | `wrapup <project>` | overwrites **Now** (max 15 lines), ticks or adds **Next actions**, adds one line to today's Journal, shows a 5-line summary |
+
+**Keep it cheap**
+- Project note under 60 lines, **Now** under 15. Old history moves to Archive/ as one line.
+- Notes hold facts, decisions, file paths and open questions. No chat logs, no pasted code: link the path.
+- Claude never opens Journal, Archive or other projects unless asked.
+
+**Set it up once**
+1. Create the folders above and a `Projects/<Project>.md` from [`templates/second-brain/Project-note-template.md`](templates/second-brain/Project-note-template.md).
+2. Paste [`templates/second-brain/CLAUDE-snippet.md`](templates/second-brain/CLAUDE-snippet.md) into the vault's `CLAUDE.md` (token rules + the two commands).
+3. In each code repo's own `CLAUDE.md`, add the one line from the snippet that says where the vault is. A new session then knows where to resume.
+4. Claude Code can only write to the vault if the vault folder is allowed (add it as a working directory, or lift `blockWritesOutsideWorkingDirectories` in `.claude/settings.json`). Otherwise it can read but you paste the updates yourself.
+
+Public repo reminder: keep real client names, keys and personal data in the vault, not in this repo.
+
 ---
 
 ## Rules
@@ -244,7 +278,7 @@ Build the screen from docs/design/<file>. Screenshot, compare, fix, repeat.
 - Draft, review, approve, commit.
 - Verify, don't assume. Test every guardrail.
 - Never paste API keys in chat or files.
-- One feature, one branch, one PR.
+- One feature, one branch, one PR per finished phase.
 - Plan changed? Update spec and tasks before code.
 - Rule blocks something good? Amend the constitution openly.
 - Public repo: no client names, client data or keys.
@@ -266,6 +300,7 @@ Build the screen from docs/design/<file>. Screenshot, compare, fix, repeat.
 |---|---|
 | `templates/speckit-setup/` | `.claude` files, CI workflow, CLAUDE.md template |
 | `templates/claude-starter-kit/`, `templates/starter-kit/` | kits for the prompt workflow |
+| `templates/second-brain/` | vault CLAUDE.md snippet (token rules, wrapup, resume) and project note template |
 | `workflows/` | prompt workflow for small apps |
 | `skills/` | blueprint-interview, frontend-design, impeccable, design-taste-frontend, graphify and others |
 | `docs/`, `examples/`, `assets/` | background notes |
