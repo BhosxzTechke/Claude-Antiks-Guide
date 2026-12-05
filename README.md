@@ -16,7 +16,9 @@ Other paths: small app, use the [prompt workflow](workflows/prompt-workflow/READ
 
 ---
 
-## 1. Claude Desktop: plan first
+## 1. Claude Desktop: brainstorm and polish the idea
+
+Output: a `.md` file and UI wireframe screens (Claude Design).
 
 **Brainstorm**
 
@@ -26,38 +28,42 @@ must-have features, what is out of scope, privacy and risks. Recommend an answer
 No code.
 ```
 
-**UI plan**
+**Build the .md**
 
 ```text
-Plan the UI: list every screen and every state (empty, loading, error, filled).
-Show 3 different design directions. After I pick one, give me colors, fonts, spacing and sizes.
+Write everything we decided as one markdown file with: Goal, What it does, Rules that must never
+break, Stack, v1 scope, Out of scope, Screens, Design, Roadmap with "done when", Test cases,
+Decisions, Open questions. Keep it short. Do not invent anything we did not decide.
 ```
 
-**Project note**
+**Wireframe screens (Claude Design)**
 
 ```text
-Write everything we decided as one markdown project note with: Goal, What it does, Rules that
-must never break, Stack, v1 scope, Out of scope, Screens, Design, Roadmap with "done when",
-Test cases, Decisions, Open questions. Keep it short. Do not invent anything we did not decide.
+Make wireframe screens for every screen in this .md, including the empty, loading, error and
+filled states. Use sample data only.
 ```
 
-Save it to `Second Brain/Projects/<App Name>.md`.
+Polish both until they match. A public design link must hold sample data only.
 
-## 2. Claude Code: check the note
+---
 
-Open an empty project folder, then:
+## 2. Claude Code: check before starting
+
+Put the `.md` in an empty project folder, open it, then:
 
 ```text
-Read <full path>\Second Brain\Projects\<App Name>.md. Don't write or change anything yet.
-Tell me what is missing, unclear, contradicting or risky.
+Read <file>.md and this design: <design URL>. Don't write or change anything yet.
+Tell me if something is missing, unclear, contradicting or needs polishing before we start.
 Then ask me one question at a time, with your recommendation.
 ```
 
 After answering:
 
 ```text
-Update the project note with my answers. Show me what changed.
+Update the .md with my answers. Show me what changed.
 ```
+
+If the design needs changes, fix it in Claude Design and ask Claude Code to check again.
 
 Then:
 
