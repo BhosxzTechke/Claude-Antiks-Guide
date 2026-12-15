@@ -54,6 +54,8 @@ Follow this loop for every request:
 
 When you need a decision or input from the user, ask through your interactive question panel (for example AskUserQuestion). Use plain text only if you have no such panel.
 
+End every answer with your recommended next step.
+
 Do not write code before the prompt is approved, unless the user tells you to skip the prompt.
 
 If the work grows beyond the approved prompt, stop, update the prompt, and ask again. Do not silently expand scope.
