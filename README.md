@@ -107,6 +107,8 @@ Add this to CLAUDE.md under "Working with me", creating the file if needed:
 - Pull requests: after pushing a phase, give me the steps to open a PR for it. Merge each phase
   once checks are green, and delete the branch only when the whole feature is done. I run these
   commands too.
+- Branches: only setup work (git, Spec Kit, rules, CI) goes straight on `main`. Every feature or
+  fix gets its own branch and a pull request, never a direct change to `main`.
 - No Claude attribution: no `Co-Authored-By` line in commits and no "Generated with" line in pull
   requests.
 Follow these rules from now on.
